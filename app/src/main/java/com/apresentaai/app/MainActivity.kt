@@ -15,6 +15,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -58,6 +60,9 @@ fun ApresentaAiApp() {
     var style by remember { mutableStateOf("Moderno") }
     var density by remember { mutableStateOf("Equilibrado") }
     var composition by remember { mutableStateOf("Minimalista e elegante") }
+    var colorPalette by remember {
+        mutableStateOf("Roxo elegante")
+    }
     var slides by remember { mutableStateOf(listOf<Slide>()) }
     var message by remember { mutableStateOf("") }
 
@@ -85,7 +90,8 @@ fun ApresentaAiApp() {
                 exportPresentationPdf(
                     context.contentResolver.openOutputStream(uri),
                     slides,
-                    composition
+                    composition,
+                    colorPalette
                 )
                 message = "PDF exportado com sucesso!"
             } catch (e: Exception) {
@@ -110,6 +116,7 @@ fun ApresentaAiApp() {
                     .fillMaxSize()
                     .padding(padding)
                     .padding(horizontal = 22.dp, vertical = 18.dp)
+                    .verticalScroll(rememberScrollState())
             ) {
                 if (screen != AppScreen.HOME) {
                     TextButton(onClick = {
@@ -305,7 +312,30 @@ fun ApresentaAiApp() {
                             ),
                             composition
                         ) { composition = it }
+                        Text(
+                            "Escolha a paleta de cores",
+                            fontWeight = FontWeight.SemiBold
+                        )
 
+                        ColorChoiceButtons(
+                            options = listOf(
+                                "Roxo elegante",
+                                "Azul profissional",
+                                "Verde natural",
+                                "Rosa sofisticado",
+                                "Terracota",
+                                "Neutro moderno"
+                            ),
+                            selected = colorPalette,
+                            swatchColors = listOf(
+                                Color(0xFF7045B5),
+                                Color(0xFF245A91),
+                                Color(0xFF347653),
+                                Color(0xFFB95770),
+                                Color(0xFFA65E3F),
+                                Color(0xFF414141)
+                            )
+                        ) { colorPalette = it }
                         Spacer(Modifier.weight(1f))
                         Button(
                             onClick = { screen = AppScreen.ORGANIZE },
@@ -514,12 +544,51 @@ fun ChoiceButtons(
         }
     }
 }
+@Composable
+fun ColorChoiceButtons(
+    options: List<String>,
+    selected: String,
+    swatchColors: List<Color>,
+    onSelect: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEachIndexed { index, option ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                RadioButton(
+                    selected = selected == option,
+                    onClick = { onSelect(option) }
+                )
 
+                Text(
+                    "●",
+                    color = swatchColors[index],
+                    fontSize = 23.sp
+                )
+
+                TextButton(onClick = { onSelect(option) }) {
+                    Text(
+                        option,
+                        fontWeight = if (selected == option) {
+                            FontWeight.Bold
+                        } else {
+                            FontWeight.Normal
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
 fun exportPresentationPdf(
     output: OutputStream?,
     slides: List<Slide>,
-    composition: String
+    composition: String,
+    colorPalette: String
 ) {
+
+
     if (output == null) {
         throw IllegalStateException("Arquivo não disponível")
     }
@@ -540,17 +609,47 @@ fun exportPresentationPdf(
 
             val minimalist = composition == "Minimalista e elegante"
 
-            val backgroundColor = if (minimalist) {
-                android.graphics.Color.rgb(250, 249, 252)
-            } else {
-                android.graphics.Color.rgb(245, 241, 255)
+            val palette = when (colorPalette) {
+                "Azul profissional" -> Triple(
+                    android.graphics.Color.rgb(248, 251, 255),
+                    android.graphics.Color.rgb(36, 90, 145),
+                    android.graphics.Color.rgb(141, 184, 221)
+                )
+
+                "Verde natural" -> Triple(
+                    android.graphics.Color.rgb(248, 252, 248),
+                    android.graphics.Color.rgb(52, 118, 83),
+                    android.graphics.Color.rgb(167, 205, 177)
+                )
+
+                "Rosa sofisticado" -> Triple(
+                    android.graphics.Color.rgb(255, 249, 250),
+                    android.graphics.Color.rgb(185, 87, 112),
+                    android.graphics.Color.rgb(231, 170, 184)
+                )
+
+                "Terracota" -> Triple(
+                    android.graphics.Color.rgb(255, 250, 245),
+                    android.graphics.Color.rgb(166, 94, 63),
+                    android.graphics.Color.rgb(217, 168, 137)
+                )
+
+                "Neutro moderno" -> Triple(
+                    android.graphics.Color.rgb(250, 250, 248),
+                    android.graphics.Color.rgb(65, 65, 65),
+                    android.graphics.Color.rgb(167, 167, 162)
+                )
+
+                else -> Triple(
+                    android.graphics.Color.rgb(250, 249, 252),
+                    android.graphics.Color.rgb(112, 69, 181),
+                    android.graphics.Color.rgb(199, 178, 232)
+                )
             }
 
-            val accentColor = if (minimalist) {
-                android.graphics.Color.rgb(112, 69, 181)
-            } else {
-                android.graphics.Color.rgb(102, 65, 190)
-            }
+            val backgroundColor = palette.first
+            val accentColor = palette.second
+            val secondaryColor = palette.third
 
             val textColor = android.graphics.Color.rgb(42, 38, 52)
 
@@ -603,7 +702,7 @@ fun exportPresentationPdf(
                 )
 
                 val secondShape = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = android.graphics.Color.rgb(190, 160, 235)
+                    color = secondaryColor
                     style = Paint.Style.FILL
                 }
 
@@ -684,12 +783,7 @@ fun exportPresentationPdf(
             }
 
             // Rodapé e numeração
-            canvas.drawText(
-                "APRESENTA AÍ",
-                75f,
-                505f,
-                footerPaint
-            )
+
 
             val pageNumber = "${index + 1} / ${slides.size}"
             val numberWidth = footerPaint.measureText(pageNumber)
