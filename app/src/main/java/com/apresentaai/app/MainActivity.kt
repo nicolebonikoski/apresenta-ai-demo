@@ -7,6 +7,7 @@ import android.speech.RecognizerIntent
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import android.graphics.RectF
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,8 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -58,6 +57,7 @@ fun ApresentaAiApp() {
     var content by remember { mutableStateOf("") }
     var style by remember { mutableStateOf("Moderno") }
     var density by remember { mutableStateOf("Equilibrado") }
+    var composition by remember { mutableStateOf("Minimalista e elegante") }
     var slides by remember { mutableStateOf(listOf<Slide>()) }
     var message by remember { mutableStateOf("") }
 
@@ -70,6 +70,7 @@ fun ApresentaAiApp() {
             val spoken = result.data
                 ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 ?.firstOrNull()
+
             if (!spoken.isNullOrBlank()) {
                 content = (content + " " + spoken).trim()
             }
@@ -83,7 +84,8 @@ fun ApresentaAiApp() {
             try {
                 exportPresentationPdf(
                     context.contentResolver.openOutputStream(uri),
-                    slides
+                    slides,
+                    composition
                 )
                 message = "PDF exportado com sucesso!"
             } catch (e: Exception) {
@@ -158,8 +160,11 @@ fun ApresentaAiApp() {
                     }
 
                     AppScreen.CONFIG -> {
-                        Text("1. Vamos planejar sua apresentação", fontSize = 21.sp,
-                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "1. Vamos planejar sua apresentação",
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(Modifier.height(16.dp))
 
                         Text("Qual é o objetivo?")
@@ -192,12 +197,17 @@ fun ApresentaAiApp() {
                         Button(
                             onClick = { screen = AppScreen.CONTENT },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Continuar") }
+                        ) {
+                            Text("Continuar")
+                        }
                     }
 
                     AppScreen.CONTENT -> {
-                        Text("2. Conte suas ideias", fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "2. Conte suas ideias",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text("Você pode digitar, colar um texto ou falar.")
                         Spacer(Modifier.height(14.dp))
 
@@ -214,13 +224,21 @@ fun ApresentaAiApp() {
                         Button(
                             onClick = {
                                 try {
-                                    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                                    val intent = Intent(
+                                        RecognizerIntent.ACTION_RECOGNIZE_SPEECH
+                                    ).apply {
                                         putExtra(
                                             RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
                                         )
-                                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
-                                        putExtra(RecognizerIntent.EXTRA_PROMPT, "Fale suas ideias")
+                                        putExtra(
+                                            RecognizerIntent.EXTRA_LANGUAGE,
+                                            "pt-BR"
+                                        )
+                                        putExtra(
+                                            RecognizerIntent.EXTRA_PROMPT,
+                                            "Fale suas ideias"
+                                        )
                                     }
                                     voiceLauncher.launch(intent)
                                 } catch (e: Exception) {
@@ -237,37 +255,72 @@ fun ApresentaAiApp() {
                             onClick = { screen = AppScreen.STYLE },
                             enabled = content.isNotBlank(),
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Continuar") }
+                        ) {
+                            Text("Continuar")
+                        }
                     }
 
                     AppScreen.STYLE -> {
-                        Text("3. Escolha o estilo", fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold)
-                        Text("Como você quer que sua apresentação pareça?")
+                        Text(
+                            "3. Escolha o estilo",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text("Qual identidade combina com sua apresentação?")
                         Spacer(Modifier.height(18.dp))
 
                         ChoiceButtons(
-                            listOf("Acadêmico", "Empresarial", "Moderno", "Minimalista", "Criativo"),
+                            listOf(
+                                "Acadêmico",
+                                "Empresarial",
+                                "Moderno",
+                                "Minimalista",
+                                "Criativo"
+                            ),
                             style
                         ) { style = it }
 
                         Spacer(Modifier.height(22.dp))
                         Text("Qual densidade de conteúdo prefere?")
                         ChoiceButtons(
-                            listOf("Visual e conciso", "Equilibrado", "Explicativo"),
+                            listOf(
+                                "Visual e conciso",
+                                "Equilibrado",
+                                "Explicativo"
+                            ),
                             density
                         ) { density = it }
+
+                        Spacer(Modifier.height(22.dp))
+                        Text(
+                            "Como você quer a composição dos slides?",
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(8.dp))
+
+                        ChoiceButtons(
+                            listOf(
+                                "Minimalista e elegante",
+                                "Visual e colorida"
+                            ),
+                            composition
+                        ) { composition = it }
 
                         Spacer(Modifier.weight(1f))
                         Button(
                             onClick = { screen = AppScreen.ORGANIZE },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Organizar apresentação") }
+                        ) {
+                            Text("Organizar apresentação")
+                        }
                     }
 
                     AppScreen.ORGANIZE -> {
-                        Text("4. Estrutura sugerida", fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "4. Estrutura sugerida",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(Modifier.height(10.dp))
 
                         Text("Tema: $topic")
@@ -276,6 +329,7 @@ fun ApresentaAiApp() {
                         Text("Duração: $duration")
                         Text("Estilo: $style")
                         Text("Conteúdo: $density")
+                        Text("Composição: $composition")
 
                         Spacer(Modifier.height(15.dp))
                         Text(
@@ -295,16 +349,21 @@ fun ApresentaAiApp() {
                                     listOf(content.trim())
                                 } else {
                                     parts.chunked(
-                                        if (density == "Visual e conciso") 4
-                                        else if (density == "Explicativo") 2
-                                        else 3
+                                        when (density) {
+                                            "Visual e conciso" -> 4
+                                            "Explicativo" -> 2
+                                            else -> 3
+                                        }
                                     ).map { it.joinToString(" ") }
                                 }
 
                                 slides = chunks.mapIndexed { index, text ->
                                     Slide(
-                                        title = if (index == 0 && topic.isNotBlank())
-                                            topic else "Parte ${index + 1}",
+                                        title = if (index == 0 && topic.isNotBlank()) {
+                                            topic
+                                        } else {
+                                            "Parte ${index + 1}"
+                                        },
                                         body = text
                                     )
                                 }
@@ -316,12 +375,17 @@ fun ApresentaAiApp() {
                                 }
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Gerar slides") }
+                        ) {
+                            Text("Gerar slides")
+                        }
                     }
 
                     AppScreen.EDIT -> {
-                        Text("5. Revise e edite seus slides", fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "5. Revise e edite seus slides",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Text("${slides.size} slides criados")
                         Spacer(Modifier.height(10.dp))
 
@@ -369,18 +433,24 @@ fun ApresentaAiApp() {
                         Button(
                             onClick = { screen = AppScreen.EXPORT },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Continuar para exportação") }
+                        ) {
+                            Text("Continuar para exportação")
+                        }
                     }
 
                     AppScreen.EXPORT -> {
-                        Text("6. Sua apresentação está pronta!", fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold)
+                        Text(
+                            "6. Sua apresentação está pronta!",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                         Spacer(Modifier.height(12.dp))
                         Text("Tema: $topic")
                         Text("Estilo: $style")
+                        Text("Composição: $composition")
                         Text("Quantidade de slides: ${slides.size}")
                         Spacer(Modifier.height(20.dp))
-                        Text("Você pode exportar seu trabalho em PDF.")
+                        Text("Seu PDF será gerado em formato horizontal 16:9.")
                         Spacer(Modifier.height(20.dp))
 
                         Button(
@@ -388,7 +458,9 @@ fun ApresentaAiApp() {
                                 pdfLauncher.launch("ApresentaAi.pdf")
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Exportar apresentação em PDF") }
+                        ) {
+                            Text("Exportar apresentação em PDF")
+                        }
 
                         Spacer(Modifier.height(10.dp))
                         OutlinedButton(
@@ -399,7 +471,9 @@ fun ApresentaAiApp() {
                                 slides = emptyList()
                             },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Criar outra apresentação") }
+                        ) {
+                            Text("Criar outra apresentação")
+                        }
 
                         Spacer(Modifier.height(12.dp))
                         Text(
@@ -443,55 +517,189 @@ fun ChoiceButtons(
 
 fun exportPresentationPdf(
     output: OutputStream?,
-    slides: List<Slide>
+    slides: List<Slide>,
+    composition: String
 ) {
-    if (output == null) throw IllegalStateException("Arquivo não disponível")
+    if (output == null) {
+        throw IllegalStateException("Arquivo não disponível")
+    }
 
     val document = PdfDocument()
 
     try {
         slides.forEachIndexed { index, slide ->
-            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, index + 1).create()
+            // Formato horizontal 16:9
+            val pageInfo = PdfDocument.PageInfo.Builder(
+                960,
+                540,
+                index + 1
+            ).create()
+
             val page = document.startPage(pageInfo)
             val canvas = page.canvas
 
-            val titlePaint = Paint().apply {
-                textSize = 30f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-                color = android.graphics.Color.rgb(80, 48, 130)
+            val minimalist = composition == "Minimalista e elegante"
+
+            val backgroundColor = if (minimalist) {
+                android.graphics.Color.rgb(250, 249, 252)
+            } else {
+                android.graphics.Color.rgb(245, 241, 255)
             }
 
-            val bodyPaint = Paint().apply {
-                textSize = 19f
+            val accentColor = if (minimalist) {
+                android.graphics.Color.rgb(112, 69, 181)
+            } else {
+                android.graphics.Color.rgb(102, 65, 190)
+            }
+
+            val textColor = android.graphics.Color.rgb(42, 38, 52)
+
+            canvas.drawColor(backgroundColor)
+
+            val shapePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accentColor
+                style = Paint.Style.FILL
+            }
+
+            val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 43f
+                typeface = Typeface.create(
+                    "sans-serif",
+                    Typeface.BOLD
+                )
+                color = textColor
+            }
+
+            val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 25f
+                typeface = Typeface.create(
+                    "sans-serif",
+                    Typeface.NORMAL
+                )
+                color = textColor
+            }
+
+            val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 16f
                 color = android.graphics.Color.DKGRAY
             }
 
-            canvas.drawText(slide.title.take(38), 45f, 100f, titlePaint)
+            if (minimalist) {
+                // Faixa lateral discreta
+                canvas.drawRect(
+                    0f, 0f, 18f, 540f,
+                    shapePaint
+                )
 
-            val words = slide.body.split(" ")
-            var line = ""
-            var y = 165f
+                canvas.drawRect(
+                    70f, 75f, 145f, 82f,
+                    shapePaint
+                )
+            } else {
+                // Composição colorida com blocos decorativos
+                canvas.drawRoundRect(
+                    RectF(730f, -100f, 1050f, 210f),
+                    80f, 80f, shapePaint
+                )
 
-            words.forEach { word ->
-                val test = if (line.isEmpty()) word else "$line $word"
-                if (bodyPaint.measureText(test) > 490f) {
-                    canvas.drawText(line, 45f, y, bodyPaint)
-                    y += 30f
-                    line = word
-                } else {
-                    line = test
+                val secondShape = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.rgb(190, 160, 235)
+                    style = Paint.Style.FILL
                 }
+
+                canvas.drawRoundRect(
+                    RectF(-100f, 400f, 280f, 610f),
+                    75f, 75f, secondShape
+                )
+
+                val panelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    alpha = 235
+                    style = Paint.Style.FILL
+                }
+
+                canvas.drawRoundRect(
+                    RectF(65f, 55f, 895f, 465f),
+                    30f, 30f, panelPaint
+                )
+
+                val accentBar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = accentColor
+                    style = Paint.Style.FILL
+                }
+
+                canvas.drawRoundRect(
+                    RectF(95f, 95f, 108f, 410f),
+                    8f, 8f, accentBar
+                )
             }
 
-            if (line.isNotEmpty()) {
-                canvas.drawText(line, 45f, y, bodyPaint)
+            val titleX = if (minimalist) 75f else 135f
+            val titleY = 165f
+
+            drawWrappedText(
+                canvas = canvas,
+                text = slide.title,
+                paint = titlePaint,
+                x = titleX,
+                startY = titleY,
+                maxWidth = 750f,
+                lineHeight = 54f,
+                maxLines = 2
+            )
+
+            val bulletPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accentColor
+                style = Paint.Style.FILL
             }
 
-            val footerPaint = Paint().apply {
-                textSize = 12f
-                color = android.graphics.Color.GRAY
+            val bulletItems = slide.body
+                .split(Regex("(?<=[.!?])\\s+|\\n+"))
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .take(5)
+
+            var currentY = 245f
+
+            bulletItems.forEach { item ->
+                canvas.drawCircle(
+                    titleX + 7f,
+                    currentY - 8f,
+                    6f,
+                    bulletPaint
+                )
+
+                val nextY = drawWrappedText(
+                    canvas = canvas,
+                    text = item,
+                    paint = bodyPaint,
+                    x = titleX + 25f,
+                    startY = currentY,
+                    maxWidth = 690f,
+                    lineHeight = 32f,
+                    maxLines = 2
+                )
+
+                currentY = nextY + 22f
             }
-            canvas.drawText("Apresenta Aí  •  ${index + 1}", 45f, 800f, footerPaint)
+
+            // Rodapé e numeração
+            canvas.drawText(
+                "APRESENTA AÍ",
+                75f,
+                505f,
+                footerPaint
+            )
+
+            val pageNumber = "${index + 1} / ${slides.size}"
+            val numberWidth = footerPaint.measureText(pageNumber)
+
+            canvas.drawText(
+                pageNumber,
+                885f - numberWidth,
+                505f,
+                footerPaint
+            )
 
             document.finishPage(page)
         }
@@ -501,4 +709,44 @@ fun exportPresentationPdf(
         document.close()
         output.close()
     }
+}
+
+fun drawWrappedText(
+    canvas: android.graphics.Canvas,
+    text: String,
+    paint: Paint,
+    x: Float,
+    startY: Float,
+    maxWidth: Float,
+    lineHeight: Float,
+    maxLines: Int
+): Float {
+    val words = text.split(Regex("\\s+"))
+        .filter { it.isNotBlank() }
+
+    var line = ""
+    var y = startY
+
+    for (word in words) {
+        val test = if (line.isEmpty()) {
+            word
+        } else {
+            "$line $word"
+        }
+
+        if (paint.measureText(test) > maxWidth && line.isNotEmpty()) {
+            canvas.drawText(line, x, y, paint)
+            y += lineHeight
+            line = word
+        } else {
+            line = test
+        }
+    }
+
+    if (line.isNotEmpty()) {
+        canvas.drawText(line, x, y, paint)
+        y += lineHeight
+    }
+
+    return y
 }
