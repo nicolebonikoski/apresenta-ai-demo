@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.apresentaai.app.ui.theme.ApresentaAiTheme
 import java.io.OutputStream
+import kotlinx.coroutines.delay
 
 data class Slide(
     val title: String,
@@ -38,12 +39,25 @@ enum class AppScreen {
     HOME, CONFIG, CONTENT, STYLE, ORGANIZE, EDIT, EXPORT
 }
 
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContent {
             ApresentaAiTheme {
-                ApresentaAiApp()
+                var showSplash by remember { mutableStateOf(true) }
+
+                LaunchedEffect(Unit) {
+                    delay(2000)
+                    showSplash = false
+                }
+
+                if (showSplash) {
+                    SplashScreen()
+                } else {
+                    ApresentaAiApp()
+                }
             }
         }
     }
@@ -843,4 +857,34 @@ fun drawWrappedText(
     }
 
     return y
+}
+
+
+@Composable
+fun SplashScreen() {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color(0xFFFAF9FC)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = "Apresenta Aí",
+                fontSize = 36.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF7045B5)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Suas ideias, apresentações incríveis.",
+                fontSize = 16.sp,
+                color = Color(0xFF7045B5)
+            )
+        }
+    }
 }
