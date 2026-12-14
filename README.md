@@ -69,3 +69,55 @@ Funcionalidades verificadas:
 ## Status
 
 **Primeira versão funcional — projeto acadêmico e de portfólio em desenvolvimento.**
+
+## Capturas de tela
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>Tela de abertura</strong><br>
+      <img src="screenshots/tela-abertura.png" width="220">
+    </td>
+    <td align="center">
+      <strong>Tela inicial</strong><br>
+      <img src="screenshots/tela-inicial.png" width="220">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Planejamento</strong><br>
+      <img src="screenshots/planejamento-apresentacao.png" width="220">
+    </td>
+    <td align="center">
+      <strong>Inserção de conteúdo</strong><br>
+      <img src="screenshots/insercao-conteudo.png" width="220">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Escolha de estilos</strong><br>
+      <img src="screenshots/configuracao-estilos.png" width="220">
+    </td>
+    <td align="center">
+      <strong>Paletas de cores</strong><br>
+      <img src="screenshots/configuracao-cores.png" width="220">
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Edição dos slides</strong><br>
+      <img src="screenshots/edicao-slides.png" width="220">
+    </td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Apresentação — página 1</strong><br>
+      <img src="screenshots/apresentacao-conteudo-1.png" width="220">
+    </td>
+    <td align="center">
+      <strong>Apresentação — página 2</strong><br>
+      <img src="screenshots/apresentacao-conteudo-2.png" width="220">
+    </td>
+  </tr>
+</table>
