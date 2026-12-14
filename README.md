@@ -126,4 +126,4 @@ Funcionalidades verificadas:
 
 Confira o funcionamento do Apresenta Aí:
 
-[▶ Assistir à demonstração do aplicativo](demonstracao-apresenta-ai.mp4)
+[▶ Assistir ou baixar a demonstração do aplicativo](https://github.com/NicoleBonikoski/apresenta-ai-demo/raw/refs/heads/main/demonstracao-apresenta-ai.mp4)
