@@ -121,3 +121,9 @@ Funcionalidades verificadas:
     </td>
   </tr>
 </table>
+
+## Demonstração em vídeo
+
+Confira o funcionamento do Apresenta Aí:
+
+[▶ Assistir à demonstração do aplicativo](demonstracao-apresenta-ai.mp4)
