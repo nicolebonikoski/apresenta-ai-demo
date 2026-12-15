@@ -4,6 +4,12 @@
 
 O Apresenta Aí é um projeto desenvolvido com Kotlin e Jetpack Compose, com o objetivo de facilitar a criação, organização e personalização de apresentações de maneira simples e acessível.
 
+## 🎬 Demonstração do aplicativo
+
+Conheça o Apresenta Aí em funcionamento!
+
+[▶️ ASSISTA À DEMONSTRAÇÃO NO YOUTUBE](https://youtu.be/7Z_VYdS_IgQ)
+
 ## Funcionalidades
 
 - Criação de apresentações a partir de conteúdo textual.
@@ -122,8 +128,3 @@ Funcionalidades verificadas:
   </tr>
 </table>
 
-## Demonstração em vídeo
-
-Confira o funcionamento do Apresenta Aí:
-
-[▶ Assistir ou baixar a demonstração do aplicativo](https://github.com/NicoleBonikoski/apresenta-ai-demo/raw/refs/heads/main/demonstracao-apresenta-ai.mp4)
