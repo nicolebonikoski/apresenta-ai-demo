@@ -128,3 +128,14 @@ Funcionalidades verificadas:
   </tr>
 </table>
 
+---
+
+## Direitos autorais e propriedade intelectual
+
+© 2026 Nicole Bonikoski. Todos os direitos reservados.
+
+O Apresenta Aí é um projeto proprietário. Seu código-fonte, documentação original, identidade visual e demais materiais originais estão protegidos pelas leis aplicáveis de propriedade intelectual, na medida dos direitos detidos pela titular.
+
+O acesso público ao repositório não concede autorização para reprodução, modificação, distribuição ou exploração comercial do projeto sem autorização prévia por escrito.
+
+Consulte o arquivo `LICENSE` para a declaração completa de direitos reservados.
